@@ -1,0 +1,30 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the microVM kernel and tc-redirect-tap
+        run: |
+          set -a; . versions.env; set +a
+          docker buildx build --output type=local,dest=out \
+            --build-arg KERNEL_VERSION --build-arg KERNEL_SOURCE_SHA256 --build-arg TC_REDIRECT_TAP_REF \
+            -f node/Containerfile node
+      - name: Assemble node-${{ github.ref_name }}.tar.gz
+        run: |
+          set -e
+          d=node-${{ github.ref_name }}; mkdir "$d"
+          cp out/vmlinux out/tc-redirect-tap versions.env node/install.sh "$d"/
+          cp -r node/rootfs "$d"/rootfs
+          tar -czf "$d.tar.gz" -C "$d" .
+          sha256sum "$d.tar.gz" > SHA256SUMS
+      - run: gh release create "${{ github.ref_name }}" node-${{ github.ref_name }}.tar.gz SHA256SUMS --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,9 @@
+# fireactions 専用。CRI は使わない（イメージの pull と devmapper snapshot だけ）
+version = 2
+disabled_plugins = ["io.containerd.grpc.v1.cri"]
+[plugins]
+  [plugins."io.containerd.snapshotter.v1.devmapper"]
+    pool_name       = "fireactions-thinpool"
+    root_path       = "/var/lib/containerd/devmapper"
+    base_image_size = "100GB"
+    discard_blocks  = true

@@ -1,0 +1,12 @@
+[Unit]
+Description=Install the fireactions microVM network policy
+Before=fireactions.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/test -s /etc/fireactions/network-policy.nft
+ExecStart=/usr/sbin/nft -f /etc/fireactions/network-policy.nft
+ExecReload=/usr/sbin/nft -f /etc/fireactions/network-policy.nft
+ExecStop=/usr/sbin/nft delete table inet fireactions_policy
+[Install]
+WantedBy=multi-user.target

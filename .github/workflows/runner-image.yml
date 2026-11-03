@@ -1,0 +1,25 @@
+name: runner-image
+on:
+  push:
+    branches: [main]
+    paths: [runner/**, .github/workflows/runner-image.yml]
+  schedule:
+    - cron: "17 19 * * 1"   # 月曜 04:17 JST。ベースイメージの更新を取り込む
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: |
+          img=ghcr.io/${{ github.repository }}/runner
+          docker build -t "$img:${{ github.sha }}" -t "$img:latest" runner
+          docker push "$img:${{ github.sha }}" && docker push "$img:latest"

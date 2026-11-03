@@ -1,0 +1,19 @@
+[Unit]
+Description=containerd container runtime (fireactions)
+After=fireactions-thinpool.service local-fs.target
+Requires=fireactions-thinpool.service
+[Service]
+Type=notify
+ExecStartPre=-/sbin/modprobe dm_thin_pool
+ExecStart=/usr/local/bin/containerd --config /etc/containerd/config.toml
+Delegate=yes
+KillMode=process
+Restart=always
+RestartSec=5
+LimitNPROC=infinity
+LimitCORE=infinity
+LimitNOFILE=infinity
+TasksMax=infinity
+OOMScoreAdjust=-999
+[Install]
+WantedBy=multi-user.target

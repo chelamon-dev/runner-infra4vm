@@ -1,0 +1,9 @@
+[Unit]
+Description=Provision the LVM thin pool for containerd (fireactions)
+After=local-fs.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/fireactions/setup-thinpool.sh
+[Install]
+WantedBy=multi-user.target

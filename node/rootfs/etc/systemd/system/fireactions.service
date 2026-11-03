@@ -1,0 +1,16 @@
+[Unit]
+Description=Fireactions
+Documentation=https://github.com/hostinger/fireactions
+After=network-online.target containerd.service fireactions-network-policy.service
+Wants=network-online.target
+Requires=containerd.service fireactions-network-policy.service
+[Service]
+User=root
+Type=simple
+KillMode=process
+Environment=HOME=/root
+ExecStart=/usr/local/bin/fireactions server --config /etc/fireactions/config.yaml
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
