@@ -2,6 +2,15 @@
 # S3（sccache・BuildKit・job 間の受け渡し）の設定は s3-env.sh が起動時に /opt/runner/.env へ入れる。
 ARG BASE=ghcr.io/chelamon-dev/fireactions-runner@sha256:94c039e83b47c0c58a6e190790285d9bdb3d28ac76f161a4c30c4f97a6def1c5
 FROM ${BASE}
+ARG RUNNER_VERSION=2.338.2
+ARG RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+RUN curl -fsSL --retry 3 "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" -o /tmp/runner.tar.gz \
+ && echo "${RUNNER_SHA256}  /tmp/runner.tar.gz" | sha256sum -c - \
+ && rm -rf /opt/runner/bin /opt/runner/externals \
+ && tar -xzf /tmp/runner.tar.gz -C /opt/runner --no-same-owner \
+ && chown -R runner:docker /opt/runner \
+ && rm /tmp/runner.tar.gz \
+ && test "$(/opt/runner/bin/Runner.Listener --version)" = "${RUNNER_VERSION}"
 RUN apt-get update && apt-get install -y --no-install-recommends rclone && rm -rf /var/lib/apt/lists/*
 # ベースイメージは管理ノードのキャッシュ（192.168.128.1: crates proxy、registry mirror、WebDAV の sccache）を
 # 前提にしている。ここには無いので外し、sccache は S3、リンカは mold（gcc の -fuse-ld）にする。
